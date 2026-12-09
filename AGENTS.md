@@ -34,7 +34,7 @@ make test       # tsc, then node --test over dist/tests
 make package    # npm pack into pack/, then check-package.sh
 ```
 
-`NODE_VERSION` (default 22) picks the Node major; CI runs 22 and 24. Each test gets its own fake `HOME`, so nothing touches the real `~/.claude`.
+`NODE_VERSION` (default 26) picks the Node major; CI runs only 26, so the `engines` floor (Node 22.13) is not tested. Each test gets its own fake `HOME`, so nothing touches the real `~/.claude`.
 
 `make package` fails unless the tarball holds the compiled plugin and no sources or tests, and it unpacks the tarball to load the entry point and check its shape. The container has no network, so `claude-chatter` resolves from the image's `/node_modules` instead of a registry install.
 
@@ -44,7 +44,7 @@ The plugin type packages (`@opencode-ai/plugin`, `@opencode/plugin`) are dev dep
 
 - Conventional Commits; the scope names the area (`fix(bridge):`), never the product. Dependabot uses `deps`.
 - Merge commits only, and a PR is required on `master`. release-please reads every commit that lands, so each one must conform; CI checks the PR title and every commit.
-- Workflows in `.github/workflows`: `build` (Node 22 and 24: lint, test, package), `pre-commit` (config plus PR title), `lint` (shared actionlint), `conventional-commits`, `release-please`, `release-please-preview` (forecast and `RELEASE` label), `release`.
+- Workflows in `.github/workflows`: `build` (Node 26: lint, test, package), `pre-commit` (config plus PR title), `lint` (shared actionlint), `conventional-commits`, `release-please`, `release-please-preview` (forecast and `RELEASE` label), `release`.
 - Repo settings are declarative in `.github/repo-config.json`; `gh repo-config push --dry-run` printing "No changes" is the drift check.
 - Test a workflow with `act` on a throwaway copy of the repo, never with `--bind` on the working tree: the checkout step can delete the tree. Jobs that attest, sign or publish need real OIDC and only run on GitHub.
 

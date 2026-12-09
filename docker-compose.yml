@@ -10,7 +10,7 @@ services:
     build:
       context: .
       args:
-        NODE_VERSION: "${NODE_VERSION:-22}"
+        NODE_VERSION: "${NODE_VERSION:-26}"
       labels: *labels
     image: opencode-claude-chatter-dev
     labels: *labels
