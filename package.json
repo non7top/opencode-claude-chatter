@@ -1,0 +1,68 @@
+{
+  "name": "opencode-claude-chatter",
+  "version": "0.0.0",
+  "description": "OpenCode plugin for Claude Code peer messaging, built on claude-chatter",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./server": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/src"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/non7top/opencode-claude-chatter.git"
+  },
+  "bugs": {
+    "url": "https://github.com/non7top/opencode-claude-chatter/issues"
+  },
+  "homepage": "https://github.com/non7top/opencode-claude-chatter#readme",
+  "scripts": {
+    "build": "tsc",
+    "types:check": "tsc --noEmit",
+    "prepack": "tsc",
+    "test": "npm run build && node --test \"dist/tests/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "claude-code",
+    "claude",
+    "ipc",
+    "peer-messaging"
+  ],
+  "dependencies": {
+    "claude-chatter": "^0.5.0"
+  },
+  "peerDependencies": {
+    "@opencode-ai/plugin": ">=1.19.0"
+  },
+  "peerDependenciesMeta": {
+    "@opencode-ai/plugin": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@opencode-ai/plugin": "1.19.6",
+    "@opencode/plugin": "2.2.2",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.6.0"
+  }
+}

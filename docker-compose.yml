@@ -1,0 +1,21 @@
+name: opencode-claude-chatter
+
+x-labels: &labels
+  local.repo: non7top/opencode-claude-chatter
+  local.purpose: build and test the opencode-claude-chatter npm package
+  local.lifecycle: disposable
+
+services:
+  dev:
+    build:
+      context: .
+      args:
+        NODE_VERSION: "${NODE_VERSION:-26}"
+      labels: *labels
+    image: opencode-claude-chatter-dev
+    labels: *labels
+    user: "${DOCKER_UID:-1000}:${DOCKER_GID:-1000}"
+    working_dir: /app
+    network_mode: none
+    volumes:
+      - .:/app
