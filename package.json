@@ -1,6 +1,6 @@
 {
   "name": "opencode-claude-chatter",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "OpenCode plugin for Claude Code peer messaging, built on claude-chatter",
   "license": "MIT",
   "type": "module",
