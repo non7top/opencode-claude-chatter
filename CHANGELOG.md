@@ -1,0 +1,20 @@
+# Changelog
+
+## 0.1.0 (2026-12-11)
+
+
+### chore
+
+* release the first version as 0.1.0 ([e3cee8b](https://github.com/non7top/opencode-claude-chatter/commit/e3cee8b0b203b4a46d488a034850007f145b28f3))
+
+
+### Features
+
+* add the OpenCode plugin for Claude Code peer messaging ([77aa48f](https://github.com/non7top/opencode-claude-chatter/commit/77aa48f7466b86b197f5ebd1b2782044445ca06d))
+* add the OpenCode plugin for Claude Code peer messaging ([b276398](https://github.com/non7top/opencode-claude-chatter/commit/b2763985e476675312b64b8741e9798dbea5b4ca))
+
+
+### Dependencies
+
+* bump @opencode/plugin to 2.5.1 and claude-chatter to 0.5.1 ([ef5cb8e](https://github.com/non7top/opencode-claude-chatter/commit/ef5cb8efd32018c73c9b559d56ad51cb79f9c643))
+* bump the npm-dev-dependencies group across 1 directory with 3 updates ([625d92f](https://github.com/non7top/opencode-claude-chatter/commit/625d92f66ad3c564c6e9ef1b6b6eb00aa3c877a1))
