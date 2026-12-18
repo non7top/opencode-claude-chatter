@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/non7top/opencode-claude-chatter/compare/v0.1.0...v0.2.0) (2026-12-18)
+
+
+### Features
+
+* **bridge:** verify inbound senders with claude-chatter 0.6.0 ([5121094](https://github.com/non7top/opencode-claude-chatter/commit/51210946f2e6275f30ff389a96503d20f48cc037))
+
+
+### Dependencies
+
+* bump claude-chatter to ^0.6.0 ([d6d54cc](https://github.com/non7top/opencode-claude-chatter/commit/d6d54cc3983405b52294b4d668b71b6f70463c21))
+
 ## 0.1.0 (2026-12-18)
 
 
