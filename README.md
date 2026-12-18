@@ -63,7 +63,7 @@ The library's environment variables also apply: `CHATTER_SESSION_NAME`, `CHATTER
 
 ## Security
 
-Message text comes from another session and is delivered as a prompt. The delivery wrapper labels it and neutralises a forged closing tag, but a model can still be steered by its content, so treat inbound messages as untrusted input and keep tool permissions tight in sessions that accept them. The delivery wrapper carries `verified="true"` only when the library can tie the connection to a live session. It cannot on Node and Bun today (no peer credential binding), so expect `verified="false"` and treat the `from` name as a claim.
+Message text comes from another session and is delivered as a prompt. The delivery wrapper labels it and neutralises a forged closing tag, but a model can still be steered by its content, so treat inbound messages as untrusted input and keep tool permissions tight in sessions that accept them. The delivery wrapper carries `verified="true"` when `claude-chatter` resolves the connecting peer's PID via `so-peercred` (Linux `SO_PEERCRED`, macOS `LOCAL_PEERPID`) and matches it to a live session descriptor; otherwise it fails closed to `verified="false"` and the `from` name is only a claim.
 
 ## Tests
 

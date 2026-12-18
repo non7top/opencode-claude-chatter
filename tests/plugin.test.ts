@@ -1,10 +1,11 @@
 import { test, after } from "node:test";
 import type { TestContext } from "node:test";
 import * as assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { ClaudeClient } from "claude-chatter";
+import { ClaudeClient, ClaudeWire } from "claude-chatter";
 import { Bridge, TOOLS, formatInbound } from "../src/bridge.js";
 import type { Deliver } from "../src/bridge.js";
 import * as entry from "../src/index.js";
@@ -60,6 +61,55 @@ function sender_for(home: string): ClaudeClient {
   });
 }
 
+const CHILD_SEND_SCRIPT = `
+const path = require("node:path");
+const { ClaudeClient } = require("claude-chatter");
+const [home, target, message, register] = process.argv.slice(1);
+const sender = new ClaudeClient({
+  session_name: "claude-peer",
+  bridge_socket_path: path.join(home, "sender.sock"),
+  db_path: path.join(home, "sender.db"),
+  as_bridge: false,
+});
+if (register === "1") sender.register_session_descriptor("claude-peer", "bg");
+sender.send_message(target, message).then(
+  (res) => {
+    if (register === "1") sender.cleanup_session_descriptor();
+    process.stdout.write(JSON.stringify(res));
+  },
+  (err) => {
+    if (register === "1") sender.cleanup_session_descriptor();
+    console.error(err);
+    process.exit(1);
+  },
+);
+`;
+
+async function send_from_child(
+  t: TestContext,
+  home: string,
+  target: string,
+  message: string,
+  register = false,
+): Promise<Record<string, unknown>> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(
+      process.execPath,
+      ["-e", CHILD_SEND_SCRIPT, home, target, message, register ? "1" : "0"],
+      { env: { ...process.env, HOME: home }, stdio: ["ignore", "pipe", "pipe"] },
+    );
+    t.after(() => child.kill());
+    let out = "";
+    let err = "";
+    child.stdout.on("data", (d) => { out += d.toString(); });
+    child.stderr.on("data", (d) => { err += d.toString(); });
+    child.once("exit", (code) => {
+      if (code !== 0) return reject(new Error(`child exited ${code}: ${err}`));
+      resolve(JSON.parse(out) as Record<string, unknown>);
+    });
+  });
+}
+
 test("formatInbound neutralises a closing tag and attribute-breaking characters", () => {
   const text = formatInbound('id"1', {
     sender: 'ev"il<name>',
@@ -83,14 +133,39 @@ test("an inbound message is delivered into the active session and marked read", 
   await wait_listening(bridge);
   bridge.setActiveSession("ses_1");
 
-  const res = await sender_for(home).send_message("opencode-test", "hello from claude");
+  const res = await send_from_child(t, home, "opencode-test", "hello from claude", true);
   assert.equal(res.success, true);
   await until(() => delivered.length === 1, "delivery");
 
   assert.equal(delivered[0][0], "ses_1");
   assert.ok(delivered[0][1].includes("hello from claude"));
   assert.ok(delivered[0][1].includes('from="claude-peer"'));
+  assert.ok(delivered[0][1].includes('verified="true"'));
   assert.deepEqual(Object.keys(bridge.client.get_unread_messages(false)), []);
+});
+
+test("an inbound message without peer credentials fails closed to verified=false", async (t) => {
+  const saved = ClaudeWire.peerPidResolver;
+  ClaudeWire.peerPidResolver = null;
+  t.after(() => {
+    ClaudeWire.peerPidResolver = saved;
+  });
+
+  const home = fresh_home(t);
+  const delivered: Array<[string, string]> = [];
+  const bridge = start_bridge(t, home, async (session, text) => {
+    delivered.push([session, text]);
+  });
+  await wait_listening(bridge);
+  bridge.setActiveSession("ses_1");
+
+  const res = await sender_for(home).send_message("opencode-test", "unverified hello");
+  assert.equal(res.success, true);
+  await until(() => delivered.length === 1, "delivery");
+
+  assert.ok(delivered[0][1].includes('from="claude-peer"'));
+  assert.ok(delivered[0][1].includes('verified="false"'));
+  assert.ok(delivered[0][1].includes("unverified hello"));
 });
 
 test("messages wait for an active session and never go to a subagent session", async (t) => {
