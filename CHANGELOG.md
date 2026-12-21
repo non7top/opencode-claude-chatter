@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/non7top/opencode-claude-chatter/compare/v0.2.0...v0.3.0) (2026-12-21)
+
+
+### Features
+
+* **bridge:** register as agent opencode ([a2fd061](https://github.com/non7top/opencode-claude-chatter/commit/a2fd0616fbea730e6b849927adab1c4901f4a832))
+* **bridge:** register the descriptor with agent opencode and the plugin version ([7b9420b](https://github.com/non7top/opencode-claude-chatter/commit/7b9420b4c4457b15a14e1531aa49f48adf585ce9))
+
+
+### Dependencies
+
+* bump claude-chatter to ^0.6.1 ([910461a](https://github.com/non7top/opencode-claude-chatter/commit/910461a3cf3e03b075d772947fef089f1270b0bf))
+
 ## [0.2.0](https://github.com/non7top/opencode-claude-chatter/compare/v0.1.0...v0.2.0) (2026-12-18)
 
 
