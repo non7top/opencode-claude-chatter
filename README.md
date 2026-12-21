@@ -31,7 +31,7 @@ gh attestation verify opencode-claude-chatter-X.Y.Z.tgz --repo non7top/opencode-
 
 ## How it works
 
-- **Announce.** On load the plugin registers a descriptor (kind `bg`) so Claude Code lists the session, and listens on a UNIX socket with a per-session auth token. On unload it removes both.
+- **Announce.** On load the plugin registers a descriptor (kind `bg`, agent `opencode`) so Claude Code lists the session and `chatter list --agent opencode` finds it, and listens on a UNIX socket with a per-session auth token. On unload it removes both.
 - **Send.** `chatter_send_message` writes one authenticated frame to the target's socket. It does not wait for a reply; the reply arrives later as an inbound message.
 - **Receive.** Each inbound message is stored in the mailbox and delivered to the session that last saw user activity, wrapped in a `<cross-session-message>` block that says it comes from another session and not from the user. Delivery uses `session.promptAsync` on the V1 plugin API and `session.prompt` with `delivery: "queue"` on the V2 plugin API. A message is marked read only after its delivery succeeded; until then `chatter_read_messages` returns it.
 - **No session yet.** Messages that arrive before any session has had activity wait unread and are delivered at the first prompt. Subagent sessions are never chosen as the target.

@@ -3,10 +3,11 @@ import type { TestContext } from "node:test";
 import * as assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import * as fs from "node:fs";
+import { createRequire } from "node:module";
 import * as os from "node:os";
 import * as path from "node:path";
 import { ClaudeClient, ClaudeWire } from "claude-chatter";
-import { Bridge, TOOLS, formatInbound } from "../src/bridge.js";
+import { Bridge, TOOLS, formatInbound, pluginVersion } from "../src/bridge.js";
 import type { Deliver } from "../src/bridge.js";
 import * as entry from "../src/index.js";
 import plugin from "../src/index.js";
@@ -317,6 +318,25 @@ test("V2 setup registers the tools and hooks, delivers with session.prompt, and 
   await cleanup();
   assert.equal(disposed, 3);
   assert.equal(fs.readdirSync(socket).some((f) => f.startsWith("bridge-opencode-v2")), false);
+});
+
+test("the bridge registers a descriptor naming opencode and both versions", async (t) => {
+  const home = fresh_home(t);
+  const bridge = start_bridge(t, home, async () => undefined);
+  await wait_listening(bridge);
+
+  const sessions = path.join(home, ".claude", "sessions");
+  const named = fs.readdirSync(sessions).filter((f) => f.startsWith("bridge-opencode-test-") && f.endsWith(".json"));
+  assert.equal(named.length, 1);
+  const descriptor = JSON.parse(fs.readFileSync(path.join(sessions, named[0]), "utf-8"));
+
+  const own = JSON.parse(fs.readFileSync(new URL("../../package.json", import.meta.url), "utf-8")).version;
+  const library = createRequire(import.meta.url)("claude-chatter/package.json").version;
+  assert.equal(pluginVersion(), own);
+  assert.equal(descriptor.agent, "opencode");
+  assert.ok(descriptor.clientVersion.startsWith(`${own}/`));
+  assert.ok(descriptor.clientVersion.endsWith(`/${library}`));
+  assert.equal(descriptor.clientVersion, `${own}/${library}`);
 });
 
 test("V1 server registers tools and hooks and delivers with session.promptAsync", async (t) => {

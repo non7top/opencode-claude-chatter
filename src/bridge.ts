@@ -1,3 +1,4 @@
+import * as fs from "node:fs";
 import { ClaudeClient, ResponseStore, list_jobs } from "claude-chatter";
 import type { InboundEvent, MessageEntry } from "claude-chatter";
 
@@ -12,6 +13,17 @@ export type Deliver = (sessionID: string, text: string) => Promise<void>;
 
 const CLOSING_TAG = /<\/cross-session-message/gi;
 const STOP_TIMEOUT_MS = 2000;
+export const AGENT = "opencode";
+
+/** Reads this package's own version; the same relative path holds in the repo and in the unpacked tarball. */
+export function pluginVersion(): string | undefined {
+  try {
+    const pkg = JSON.parse(fs.readFileSync(new URL("../../package.json", import.meta.url), "utf-8"));
+    return typeof pkg.version === "string" && pkg.version ? pkg.version : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 function attr(value: unknown): string {
   return String(value ?? "").replace(/["\r\n<>]/g, "");
@@ -64,7 +76,7 @@ export class Bridge {
   }
 
   private start(): void {
-    this.client.register_session_descriptor(this.client.session_name, "bg");
+    this.client.register_session_descriptor(this.client.session_name, "bg", AGENT, pluginVersion());
     this.listener = this.client.start_bridge_listener().catch(() => undefined);
   }
 
