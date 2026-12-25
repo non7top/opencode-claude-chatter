@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/non7top/opencode-claude-chatter/compare/v0.3.0...v0.3.1) (2026-12-25)
+
+
+### Dependencies
+
+* bump @opencode/plugin ([23e1368](https://github.com/non7top/opencode-claude-chatter/commit/23e1368d32609f993328be02840bfa4d27a53701))
+
 ## [0.3.0](https://github.com/non7top/opencode-claude-chatter/compare/v0.2.0...v0.3.0) (2026-12-21)
 
 
